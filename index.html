@@ -3,32 +3,107 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>我的个人主页</title>
-    <style>
-        body { font-family: sans-serif; background: #f4f7f6; margin: 0; padding: 20px; color: #333; }
-        .card { max-width: 600px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
-        h1 { color: #2c3e50; margin-top: 0; }
-        .tag { display: inline-block; background: #e1ecff; color: #3b82f6; padding: 4px 10px; border-radius: 20px; font-size: 14px; margin-right: 8px; }
-        p { line-height: 1.8; }
-        .footer { margin-top: 30px; font-size: 14px; color: #999; border-top: 1px solid #eee; padding-top: 15px; }
-    </style>
+    <title>星缘 - 个人主页</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <div class="card">
-        <h1>你好，我是 星缘</h1>
-        <p>
-            <span class="tag">独立开发者</span>
-            <span class="tag">「星缘」创始人</span>
-        </p>
-        <p>
-            欢迎来到我的个人主页！我是一名热爱技术的独立开发者，目前正在专注于「星缘」的开发与推广。我喜欢从零开始构建产品，享受用代码解决实际问题的过程。
-        </p>
-        <p>
-            在这里，我会记录我的开发日常、技术思考以及项目的最新进展。
-        </p>
-        <div class="footer">
-            联系我：m1536_ikxn4ca5wf@aka.yeah.net
+
+    <!-- 导航 -->
+    <header class="nav">
+        <div class="container nav-inner">
+            <span class="logo">星缘</span>
+            <ul class="nav-menu">
+                <li><a href="#about">关于我</a></li>
+                <li><a href="#skills">技能</a></li>
+                <li><a href="#contact">联系</a></li>
+                <li><a href="blog.html">博客</a></li>
+            </ul>
         </div>
-    </div>
+    </header>
+
+    <!-- 个人卡片 -->
+    <section class="profile">
+        <div class="container profile-inner">
+            <div class="avatar">
+                <img src="img/avatar.jpg" alt="头像">
+            </div>
+            <div class="profile-info">
+                <h1>星缘</h1>
+                <p class="bio">独立开发者 / 技术爱好者</p>
+                <p class="desc">
+                    热爱技术，喜欢从零开始构建东西。
+                    平时写写代码、折腾硬件，记录一些技术思考和生活日常。
+                </p>
+                <div class="tags">
+                    <span class="tag">编程</span>
+                    <span class="tag">硬件</span>
+                    <span class="tag">开源</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 关于我 -->
+    <section class="section" id="about">
+        <div class="container">
+            <h2>关于我</h2>
+            <div class="about-content">
+                <p>
+                    你好，我是星缘。一名独立开发者，目前专注于自己的项目和日常开发。
+                </p>
+                <p>
+                    我喜欢用代码解决问题，享受从零构建一个东西的过程。
+                    这个网站是我的个人空间，用来记录我的开发日常、技术思考以及一些生活随笔。
+                </p>
+                <p>
+                    如果你也对技术感兴趣，欢迎和我交流。
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 技能 -->
+    <section class="section section-alt" id="skills">
+        <div class="container">
+            <h2>技能</h2>
+            <div class="skill-grid">
+                <div class="skill-item">
+                    <h3>编程语言</h3>
+                    <p>C / C++ / Python / JavaScript</p>
+                </div>
+                <div class="skill-item">
+                    <h3>前端</h3>
+                    <p>HTML / CSS / 原生 JS</p>
+                </div>
+                <div class="skill-item">
+                    <h3>硬件</h3>
+                    <p>单片机 / GPIO / 传感器</p>
+                </div>
+                <div class="skill-item">
+                    <h3>其他</h3>
+                    <p>Git / Linux / 编译器设计</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 联系 -->
+    <section class="section" id="contact">
+        <div class="container">
+            <h2>联系我</h2>
+            <div class="contact-box">
+                <p>邮箱：<a href="mailto:m1536_ikxn4ca5wf@aka.yeah.net">m1536_ikxn4ca5wf@aka.yeah.net</a></p>
+                <p>GitHub：<a href="https://github.com/xingyuanbianyu" target="_blank">xingyuanbianyu</a></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <p> 2026 星缘 · 用代码记录生活</p>
+        </div>
+    </footer>
+
 </body>
 </html>

@@ -1,0 +1,239 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f6f8fa;
+    color: #24292f;
+    line-height: 1.8;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+a { color: #0969da; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* 导航 */
+.nav {
+    background: #fff;
+    border-bottom: 1px solid #d0d7de;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 56px;
+}
+
+.logo {
+    font-size: 20px;
+    font-weight: bold;
+    color: #24292f;
+}
+
+.nav-menu {
+    display: flex;
+    list-style: none;
+    gap: 20px;
+}
+
+.nav-menu a {
+    color: #57606a;
+    font-size: 15px;
+}
+
+.nav-menu a:hover,
+.nav-menu a.active {
+    color: #0969da;
+    text-decoration: none;
+}
+
+/* 个人卡片 */
+.profile {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 60px 0;
+    color: #fff;
+}
+
+.profile-inner {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 4px solid rgba(255,255,255,0.3);
+    flex-shrink: 0;
+}
+
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-info h1 {
+    font-size: 36px;
+    margin-bottom: 4px;
+}
+
+.bio {
+    font-size: 18px;
+    opacity: 0.9;
+    margin-bottom: 12px;
+}
+
+.desc {
+    opacity: 0.85;
+    margin-bottom: 16px;
+    max-width: 500px;
+}
+
+.tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tag {
+    background: rgba(255,255,255,0.2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+/* 区块 */
+.section { padding: 50px 0; }
+.section-alt { background: #fff; }
+
+.section h2 {
+    font-size: 26px;
+    margin-bottom: 24px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #0969da;
+    display: inline-block;
+}
+
+/* 关于 */
+.about-content p {
+    margin-bottom: 16px;
+    color: #57606a;
+}
+
+/* 技能 */
+.skill-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.skill-item {
+    background: #f6f8fa;
+    border: 1px solid #d0d7de;
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.skill-item h3 {
+    font-size: 16px;
+    color: #0969da;
+    margin-bottom: 8px;
+}
+
+.skill-item p {
+    font-size: 14px;
+    color: #57606a;
+}
+
+/* 联系 */
+.contact-box {
+    background: #fff;
+    border: 1px solid #d0d7de;
+    border-radius: 8px;
+    padding: 24px;
+}
+
+.contact-box p {
+    margin-bottom: 10px;
+}
+
+/* 博客列表 */
+.post-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.post-item {
+    background: #fff;
+    border: 1px solid #d0d7de;
+    border-radius: 8px;
+    padding: 20px;
+    transition: box-shadow 0.2s;
+}
+
+.post-item:hover {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.post-item time {
+    font-size: 13px;
+    color: #8b949e;
+}
+
+.post-item h3 {
+    margin: 6px 0;
+    font-size: 18px;
+}
+
+.post-item h3 a {
+    color: #24292f;
+}
+
+.post-item h3 a:hover {
+    color: #0969da;
+    text-decoration: none;
+}
+
+.post-item p {
+    color: #57606a;
+    font-size: 14px;
+}
+
+.empty-tip {
+    text-align: center;
+    color: #8b949e;
+    margin-top: 30px;
+}
+
+/* 页脚 */
+.footer {
+    background: #24292f;
+    color: #8b949e;
+    padding: 24px 0;
+    text-align: center;
+    font-size: 14px;
+    margin-top: 40px;
+}
+
+/* 手机适配 */
+@media (max-width: 640px) {
+    .profile-inner {
+        flex-direction: column;
+        text-align: center;
+    }
+    .tags { justify-content: center; }
+    .nav-menu { gap: 12px; }
+    .nav-menu a { font-size: 14px; }
+}
