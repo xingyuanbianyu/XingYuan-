@@ -5,12 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>星缘 - 个人主页</title>
     <meta name="description" content="星缘的个人空间：独立开发者，记录开发日常、技术思考与生活随笔。">
-    <link rel="preconnect" href="https://xingyuan0.m1536-ikxn4ca5wf.workers.dev" crossorigin>
+    <link rel="preconnect" href="https://api.github.com" crossorigin>
+    <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
     <link rel="stylesheet" href="css/style.css">
     <style>
         html { scroll-behavior: smooth; }
 
-        /* 首页最新文章区 */
+        /* 首页随机文章区 */
         .latest-list {
             display: flex;
             flex-direction: column;
@@ -20,10 +21,6 @@
             padding: 14px 0;
             border-bottom: 1px solid #eee;
             word-break: break-word;
-        }
-        .latest-list time {
-            color: #999;
-            font-size: 13px;
         }
         .latest-list h3 {
             margin: 5px 0;
@@ -84,10 +81,10 @@
         </div>
     </section>
 
-    <!-- 最新文章：从博客接口自动读，最多显示 3 篇 -->
+    <!-- 随机文章：从 GitHub text/ 目录随机挑一篇 -->
     <section class="section section-alt" id="latest">
         <div class="container">
-            <h2>最新文章</h2>
+            <h2>随便看看</h2>
             <div class="latest-list" id="latestList">
                 <p class="empty-tip">加载中...</p>
             </div>
@@ -158,7 +155,10 @@
     </footer>
 
     <script>
-        const API = '';
+        const REPO = 'xingyuanbianyu/XingYuan-';
+        const BRANCH = 'main';
+        const DIR = 'text';
+        const DIR_API = `https://api.github.com/repos/${REPO}/contents/${DIR}?ref=${BRANCH}`;
 
         // 年份自动更新
         document.getElementById('year').textContent = new Date().getFullYear();
@@ -173,55 +173,47 @@
                 .replace(/'/g, '&#39;');
         }
 
-        // 首页拉最新 3 篇文章
-        async function loadLatest() {
+        // 从 GitHub text/ 随机挑一篇 txt
+        async function loadRandomPost() {
             const box = document.getElementById('latestList');
 
             try {
-                const res = await fetch(API + '/api/posts', {
-                    method: 'GET',
-                    cache: 'no-store'
-                });
-
+                const res = await fetch(DIR_API, { cache: 'no-store' });
                 if (!res.ok) throw new Error('HTTP ' + res.status);
 
-                const data = await res.json();
+                const list = await res.json();
+                const files = (Array.isArray(list) ? list : []).filter(
+                    f => f.type === 'file' && /\.txt$/i.test(f.name)
+                );
 
-                // 兼容后端返回数组或 { data: [] }
-                const posts = Array.isArray(data)
-                    ? data
-                    : Array.isArray(data?.data)
-                        ? data.data
-                        : Array.isArray(data?.posts)
-                            ? data.posts
-                            : [];
-
-                if (posts.length === 0) {
+                if (files.length === 0) {
                     box.innerHTML = '<p class="empty-tip">还没有文章</p>';
                     return;
                 }
 
-                box.innerHTML = posts.slice(0, 3).map(p => {
-                    const title = escapeHTML(p.title || '未命名文章');
-                    const content = String(p.content || '');
-                    const summary = content.length > 70
-                        ? content.slice(0, 70) + '……'
-                        : content;
-                    const created = escapeHTML(p.created_at || '');
+                // 随机选一个文件
+                const pick = files[Math.floor(Math.random() * files.length)];
+                const title = pick.name.replace(/\.txt$/i, '');
 
-                    return `<article class="post-item">
-                        ${created ? `<time>${created}</time>` : ''}
-                        <h3>${title}</h3>
-                        <p>${escapeHTML(summary)}</p>
-                    </article>`;
-                }).join('');
+                const textRes = await fetch(pick.download_url, { cache: 'no-store' });
+                if (!textRes.ok) throw new Error('读取正文失败');
+
+                const content = await textRes.text();
+                const summary = content.length > 140
+                    ? content.slice(0, 140) + '……'
+                    : content;
+
+                box.innerHTML = `<article class="post-item">
+                    <h3>${escapeHTML(title)}</h3>
+                    <p>${escapeHTML(summary)}</p>
+                </article>`;
             } catch (err) {
-                console.error('加载最新文章失败:', err);
+                console.error('加载随机文章失败:', err);
                 box.innerHTML = '<p class="empty-tip">暂时无法加载文章</p>';
             }
         }
 
-        loadLatest();
+        loadRandomPost();
     </script>
 
 </body>

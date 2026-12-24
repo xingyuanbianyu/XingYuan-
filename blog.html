@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>博客 - 星缘</title>
     <meta name="description" content="星缘的开发日志与技术随笔。">
-    <link rel="preconnect" href="https://xingyuan0.m1536-ikxn4ca5wf.workers.dev" crossorigin>
+    <link rel="preconnect" href="https://api.github.com" crossorigin>
+    <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
     <link rel="stylesheet" href="css/style.css">
     <style>
         .post-list {
@@ -85,8 +86,10 @@
     </footer>
 
     <script>
-        // 统一使用 Worker 后端地址
-        const API = '';
+        const REPO = 'xingyuanbianyu/XingYuan-';
+        const BRANCH = 'main';
+        const DIR = 'text';
+        const DIR_API = `https://api.github.com/repos/${REPO}/contents/${DIR}?ref=${BRANCH}`;
 
         document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -103,32 +106,38 @@
             const box = document.getElementById('postList');
 
             try {
-                const res = await fetch(API + '/api/posts', {
-                    method: 'GET',
-                    cache: 'no-store'
-                });
-
+                const res = await fetch(DIR_API, { cache: 'no-store' });
                 if (!res.ok) throw new Error('HTTP ' + res.status);
 
-                const data = await res.json();
+                const list = await res.json();
 
-                // 兼容直接返回数组或 { data: [] } / { posts: [] }
-                const posts = Array.isArray(data)
-                    ? data
-                    : Array.isArray(data?.data)
-                        ? data.data
-                        : Array.isArray(data?.posts)
-                            ? data.posts
-                            : [];
+                const files = (Array.isArray(list) ? list : [])
+                    .filter(f => f.type === 'file' && /\.txt$/i.test(f.name))
+                    .sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
 
-                if (posts.length === 0) {
-                    box.innerHTML = '<p class="empty-tip">还没有文章，去 admin.html 写一篇吧</p>';
+                if (files.length === 0) {
+                    box.innerHTML = '<p class="empty-tip">还没有文章</p>';
                     return;
                 }
 
+                // 并发读取每个 txt 的内容
+                const posts = await Promise.all(
+                    files.map(async (f) => {
+                        let content = '';
+                        try {
+                            const textRes = await fetch(f.download_url, { cache: 'no-store' });
+                            if (textRes.ok) content = await textRes.text();
+                        } catch (_) {}
+
+                        return {
+                            title: f.name.replace(/\.txt$/i, ''),
+                            content
+                        };
+                    })
+                );
+
                 box.innerHTML = posts.map((p, index) => {
                     const title = escapeHTML(p.title || '未命名文章');
-                    const created = escapeHTML(p.created_at || '');
                     const content = String(p.content || '');
 
                     const isLong = content.length > 80;
@@ -138,7 +147,6 @@
 
                     return `
                         <article class="post-item">
-                            ${created ? `<time>${created}</time>` : ''}
                             <h3>
                                 <a href="javascript:void(0)" onclick="toggleContent(${index})">
                                     ${title}
@@ -152,9 +160,6 @@
                         </article>
                     `;
                 }).join('');
-
-                // 存一份完整数据给展开用
-                window.__posts = posts;
             } catch (err) {
                 console.error('加载文章失败:', err);
                 box.innerHTML = '<p class="empty-tip">文章加载失败，请刷新页面或稍后再试</p>';
