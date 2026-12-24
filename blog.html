@@ -21,19 +21,9 @@
     <section class="section">
         <div class="container">
             <h2>开发日志</h2>
-            <div class="post-list">
-                <article class="post-item">
-                    <time>2026-12-19</time>
-                    <h3><a href="#">网站上线了</a></h3>
-                    <p>折腾了半天，终于把个人网站搭起来了。域名、DNS、GitHub Pages 全配好了……</p>
-                </article>
-                <article class="post-item">
-                    <time>2026-12-18</time>
-                    <h3><a href="#">今天学了点新东西</a></h3>
-                    <p>记录一下今天的收获……</p>
-                </article>
+            <div class="post-list" id="postList">
+                <p class="empty-tip">加载中...</p>
             </div>
-            <p class="empty-tip">更多文章正在写……</p>
         </div>
     </section>
 
@@ -42,6 +32,42 @@
             <p> 2026 星缘</p>
         </div>
     </footer>
+
+    <script>
+        // Worker 接口地址，如果换了域名记得同步改这里
+        const API = 'https://xingyuan0.m1536-ikxn4ca5wf.workers.dev';
+
+        async function loadPosts() {
+            const box = document.getElementById('postList');
+            try {
+                const res = await fetch(API + '/api/posts');
+                if (!res.ok) throw new Error('接口异常');
+                const posts = await res.json();
+
+                if (!posts || posts.length === 0) {
+                    box.innerHTML = '<p class="empty-tip">还没有文章，去 admin.html 写一篇吧</p>';
+                    return;
+                }
+
+                box.innerHTML = posts.map(p => {
+                    const summary = p.content.length > 80
+                        ? p.content.slice(0, 80) + '……'
+                        : p.content;
+                    return `
+                        <article class="post-item">
+                            <time>${p.created_at}</time>
+                            <h3><a href="#">${p.title}</a></h3>
+                            <p>${summary}</p>
+                        </article>
+                    `;
+                }).join('');
+            } catch (err) {
+                box.innerHTML = '<p class="empty-tip">文章加载失败，请刷新页面或稍后再试</p>';
+            }
+        }
+
+        loadPosts();
+    </script>
 
 </body>
 </html>

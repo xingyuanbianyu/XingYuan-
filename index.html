@@ -4,14 +4,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>星缘 - 个人主页</title>
+    <meta name="description" content="星缘的个人空间：独立开发者，记录开发日常、技术思考与生活随笔。">
     <link rel="stylesheet" href="css/style.css">
+    <style>
+        html { scroll-behavior: smooth; }
+        /* 首页最新文章区（只补这一段，其余沿用你的 style.css） */
+        .latest-list { display: flex; flex-direction: column; gap: 14px; }
+        .latest-list .post-item { padding: 14px 0; border-bottom: 1px solid #eee; }
+        .latest-list time { color: #999; font-size: 13px; }
+        .latest-list h3 { margin: 5px 0; font-size: 17px; }
+        .latest-list p { color: #666; font-size: 14px; line-height: 1.7; }
+        .avatar img { object-fit: cover; }
+    </style>
 </head>
 <body>
 
     <!-- 导航 -->
     <header class="nav">
         <div class="container nav-inner">
-            <span class="logo">星缘</span>
+            <a href="index.html" class="logo" style="text-decoration:none;color:inherit;">星缘</a>
             <ul class="nav-menu">
                 <li><a href="#about">关于我</a></li>
                 <li><a href="#skills">技能</a></li>
@@ -25,7 +36,8 @@
     <section class="profile">
         <div class="container profile-inner">
             <div class="avatar">
-                <img src="./img/avatar.jpg" alt="头像">
+                <img src=".avatar.jpg" alt="头像"
+                     onerror="this.onerror=null;this.src='https://api.dicebear.com/9.x/shapes/svg?seed=xingyuan';">
             </div>
             <div class="profile-info">
                 <h1>星缘</h1>
@@ -40,6 +52,17 @@
                     <span class="tag">开源</span>
                 </div>
             </div>
+        </div>
+    </section>
+
+    <!-- 最新文章：从博客接口自动读，最多显示 3 篇 -->
+    <section class="section section-alt" id="latest">
+        <div class="container">
+            <h2>最新文章</h2>
+            <div class="latest-list" id="latestList">
+                <p class="empty-tip">加载中...</p>
+            </div>
+            <p style="margin-top:16px;"><a href="blog.html">查看全部博客 →</a></p>
         </div>
     </section>
 
@@ -101,9 +124,42 @@
     <!-- 页脚 -->
     <footer class="footer">
         <div class="container">
-            <p> 2026 星缘 · 用代码记录生活</p>
+            <p>© <span id="year">2026</span> 星缘 · 用代码记录生活</p>
         </div>
     </footer>
+
+    <script>
+        // 和 blog.html 用同一个接口地址
+        const API = 'https://xingyuan0.m1536-ikxn4ca5wf.workers.dev';
+
+        // 版权年份自动
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // 首页拉最新 3 篇文章
+        async function loadLatest() {
+            const box = document.getElementById('latestList');
+            try {
+                const res = await fetch(API + '/api/posts');
+                if (!res.ok) throw new Error('接口异常');
+                const posts = await res.json();
+                if (!posts || posts.length === 0) {
+                    box.innerHTML = '<p class="empty-tip">还没有文章</p>';
+                    return;
+                }
+                box.innerHTML = posts.slice(0, 3).map(p => {
+                    const s = p.content.length > 70 ? p.content.slice(0, 70) + '……' : p.content;
+                    return `<article class="post-item">
+                        <time>${p.created_at}</time>
+                        <h3>${p.title}</h3>
+                        <p>${s}</p>
+                    </article>`;
+                }).join('');
+            } catch (e) {
+                box.innerHTML = '<p class="empty-tip">暂时无法加载文章</p>';
+            }
+        }
+        loadLatest();
+    </script>
 
 </body>
 </html>

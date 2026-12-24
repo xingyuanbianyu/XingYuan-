@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>写文章 - 星缘</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <span class="logo">星缘</span>
+      <ul class="nav-menu">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="blog.html">博客</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <h2>写文章</h2>
+      <form id="postForm" class="post-form">
+        <input type="text" id="title" placeholder="文章标题" required>
+        <textarea id="content" rows="12" placeholder="正文内容..." required></textarea>
+        <button type="submit">发布</button>
+        <p id="msg"></p>
+      </form>
+    </div>
+  </section>
+
+  <script>
+    const API = 'https://xingyuan0.m1536-ikxn4ca5wf.workers.dev';
+
+    document.getElementById('postForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('msg');
+      msg.textContent = '发布中...';
+
+      const res = await fetch(API + '/api/posts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: document.getElementById('title').value,
+          content: document.getElementById('content').value,
+        }),
+      });
+
+      if (res.ok) {
+        msg.textContent = '发布成功！';
+        document.getElementById('postForm').reset();
+      } else {
+        msg.textContent = '发布失败';
+      }
+    });
+  </script>
+
+</body>
+</html>
