@@ -5,16 +5,45 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>星缘 - 个人主页</title>
     <meta name="description" content="星缘的个人空间：独立开发者，记录开发日常、技术思考与生活随笔。">
+    <link rel="preconnect" href="https://xingyuan0.m1536-ikxn4ca5wf.workers.dev" crossorigin>
     <link rel="stylesheet" href="css/style.css">
     <style>
         html { scroll-behavior: smooth; }
-        /* 首页最新文章区（只补这一段，其余沿用你的 style.css） */
-        .latest-list { display: flex; flex-direction: column; gap: 14px; }
-        .latest-list .post-item { padding: 14px 0; border-bottom: 1px solid #eee; }
-        .latest-list time { color: #999; font-size: 13px; }
-        .latest-list h3 { margin: 5px 0; font-size: 17px; }
-        .latest-list p { color: #666; font-size: 14px; line-height: 1.7; }
-        .avatar img { object-fit: cover; }
+
+        /* 首页最新文章区 */
+        .latest-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .latest-list .post-item {
+            padding: 14px 0;
+            border-bottom: 1px solid #eee;
+            word-break: break-word;
+        }
+        .latest-list time {
+            color: #999;
+            font-size: 13px;
+        }
+        .latest-list h3 {
+            margin: 5px 0;
+            font-size: 17px;
+            line-height: 1.5;
+        }
+        .latest-list p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.7;
+            margin: 6px 0 0;
+            white-space: pre-wrap;
+        }
+        .latest-list .empty-tip {
+            color: #999;
+            font-size: 14px;
+        }
+        .avatar img {
+            object-fit: cover;
+        }
     </style>
 </head>
 <body>
@@ -36,7 +65,7 @@
     <section class="profile">
         <div class="container profile-inner">
             <div class="avatar">
-                <img src=".avatar.jpg" alt="头像"
+                <img src="img/avatar.jpg" alt="星缘的头像"
                      onerror="this.onerror=null;this.src='https://api.dicebear.com/9.x/shapes/svg?seed=xingyuan';">
             </div>
             <div class="profile-info">
@@ -116,7 +145,7 @@
             <h2>联系我</h2>
             <div class="contact-box">
                 <p>邮箱：<a href="mailto:m1536_ikxn4ca5wf@aka.yeah.net">m1536_ikxn4ca5wf@aka.yeah.net</a></p>
-                <p>GitHub：<a href="https://github.com/xingyuanbianyu" target="_blank">xingyuanbianyu</a></p>
+                <p>GitHub：<a href="https://github.com/xingyuanbianyu" target="_blank" rel="noopener noreferrer">xingyuanbianyu</a></p>
             </div>
         </div>
     </section>
@@ -129,35 +158,69 @@
     </footer>
 
     <script>
-        // 和 blog.html 用同一个接口地址
         const API = 'https://xingyuan0.m1536-ikxn4ca5wf.workers.dev';
 
-        // 版权年份自动
+        // 年份自动更新
         document.getElementById('year').textContent = new Date().getFullYear();
+
+        // 防止 HTML 注入 / 结构被破坏
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
 
         // 首页拉最新 3 篇文章
         async function loadLatest() {
             const box = document.getElementById('latestList');
+
             try {
-                const res = await fetch(API + '/api/posts');
-                if (!res.ok) throw new Error('接口异常');
-                const posts = await res.json();
-                if (!posts || posts.length === 0) {
+                const res = await fetch(API + '/api/posts', {
+                    method: 'GET',
+                    cache: 'no-store'
+                });
+
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+
+                const data = await res.json();
+
+                // 兼容后端返回数组或 { data: [] }
+                const posts = Array.isArray(data)
+                    ? data
+                    : Array.isArray(data?.data)
+                        ? data.data
+                        : Array.isArray(data?.posts)
+                            ? data.posts
+                            : [];
+
+                if (posts.length === 0) {
                     box.innerHTML = '<p class="empty-tip">还没有文章</p>';
                     return;
                 }
+
                 box.innerHTML = posts.slice(0, 3).map(p => {
-                    const s = p.content.length > 70 ? p.content.slice(0, 70) + '……' : p.content;
+                    const title = escapeHTML(p.title || '未命名文章');
+                    const content = String(p.content || '');
+                    const summary = content.length > 70
+                        ? content.slice(0, 70) + '……'
+                        : content;
+                    const created = escapeHTML(p.created_at || '');
+
                     return `<article class="post-item">
-                        <time>${p.created_at}</time>
-                        <h3>${p.title}</h3>
-                        <p>${s}</p>
+                        ${created ? `<time>${created}</time>` : ''}
+                        <h3>${title}</h3>
+                        <p>${escapeHTML(summary)}</p>
                     </article>`;
                 }).join('');
-            } catch (e) {
+            } catch (err) {
+                console.error('加载最新文章失败:', err);
                 box.innerHTML = '<p class="empty-tip">暂时无法加载文章</p>';
             }
         }
+
         loadLatest();
     </script>
 

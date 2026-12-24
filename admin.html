@@ -4,13 +4,70 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>写文章 - 星缘</title>
+  <meta name="description" content="星缘博客后台：发布文章。">
+  <link rel="preconnect" href="https://xingyuan0.m1536-ikxn4ca5wf.workers.dev" crossorigin>
   <link rel="stylesheet" href="css/style.css">
+  <style>
+    .post-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 760px;
+    }
+    .post-form input,
+    .post-form textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+      line-height: 1.6;
+      outline: none;
+      background: #fff;
+    }
+    .post-form input:focus,
+    .post-form textarea:focus {
+      border-color: #0070f3;
+    }
+    .post-form textarea {
+      resize: vertical;
+      min-height: 220px;
+      font-family: inherit;
+    }
+    .post-form button {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 8px;
+      background: #111;
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .post-form button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    #msg {
+      min-height: 22px;
+      font-size: 14px;
+      margin: 0;
+    }
+    #msg.success { color: #15803d; }
+    #msg.error { color: #dc2626; }
+    #msg.loading { color: #666; }
+    .form-tip {
+      color: #888;
+      font-size: 13px;
+      margin: 0;
+    }
+  </style>
 </head>
 <body>
 
   <header class="nav">
     <div class="container nav-inner">
-      <span class="logo">星缘</span>
+      <a href="index.html" class="logo" style="text-decoration:none;color:inherit;">星缘</a>
       <ul class="nav-menu">
         <li><a href="index.html">首页</a></li>
         <li><a href="blog.html">博客</a></li>
@@ -21,37 +78,117 @@
   <section class="section">
     <div class="container">
       <h2>写文章</h2>
+
       <form id="postForm" class="post-form">
-        <input type="text" id="title" placeholder="文章标题" required>
+        <input type="text" id="title" placeholder="文章标题" maxlength="120" required>
+
         <textarea id="content" rows="12" placeholder="正文内容..." required></textarea>
-        <button type="submit">发布</button>
+
+        <!-- 可选：如果以后在 Worker 里加口令校验，在这里填；现在留空即可 -->
+        <input type="password" id="adminToken" placeholder="管理口令（未启用可留空）" autocomplete="off">
+
+        <button type="submit" id="submitBtn">发布</button>
+
         <p id="msg"></p>
+        <p class="form-tip">快捷键：Ctrl / Cmd + Enter 直接发布</p>
       </form>
     </div>
   </section>
 
+  <footer class="footer">
+    <div class="container">
+      <p>© <span id="year">2026</span> 星缘 · 用代码记录生活</p>
+    </div>
+  </footer>
+
   <script>
     const API = 'https://xingyuan0.m1536-ikxn4ca5wf.workers.dev';
 
-    document.getElementById('postForm').addEventListener('submit', async (e) => {
+    const form = document.getElementById('postForm');
+    const titleEl = document.getElementById('title');
+    const contentEl = document.getElementById('content');
+    const tokenEl = document.getElementById('adminToken');
+    const submitBtn = document.getElementById('submitBtn');
+    const msg = document.getElementById('msg');
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    function setMsg(text, type = '') {
+      msg.textContent = text;
+      msg.className = type;
+    }
+
+    async function publishPost() {
+      const title = titleEl.value.trim();
+      const content = contentEl.value.trim();
+      const token = tokenEl.value.trim();
+
+      if (!title) {
+        setMsg('请填写文章标题', 'error');
+        titleEl.focus();
+        return;
+      }
+      if (!content) {
+        setMsg('请填写正文内容', 'error');
+        contentEl.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      setMsg('发布中...', 'loading');
+
+      try {
+        const headers = {
+          'Content-Type': 'application/json'
+        };
+        if (token) {
+          headers['Authorization'] = 'Bearer ' + token;
+          headers['X-Admin-Token'] = token;
+        }
+
+        const res = await fetch(API + '/api/posts', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ title, content })
+        });
+
+        let data = null;
+        try {
+          data = await res.json();
+        } catch (_) {}
+
+        if (!res.ok) {
+          const detail = data?.error || data?.message || ('HTTP ' + res.status);
+          throw new Error(detail);
+        }
+
+        setMsg('发布成功！正在跳转到博客...', 'success');
+        form.reset();
+
+        // 1.2 秒后跳到博客页
+        setTimeout(() => {
+          location.href = 'blog.html';
+        }, 1200);
+      } catch (err) {
+        console.error('发布失败:', err);
+        setMsg('发布失败：' + (err.message || '请检查网络或后端'), 'error');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const msg = document.getElementById('msg');
-      msg.textContent = '发布中...';
+      await publishPost();
+    });
 
-      const res = await fetch(API + '/api/posts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: document.getElementById('title').value,
-          content: document.getElementById('content').value,
-        }),
-      });
-
-      if (res.ok) {
-        msg.textContent = '发布成功！';
-        document.getElementById('postForm').reset();
-      } else {
-        msg.textContent = '发布失败';
+    // Ctrl / Cmd + Enter 快捷发布
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        if (!submitBtn.disabled) {
+          publishPost();
+        }
       }
     });
   </script>

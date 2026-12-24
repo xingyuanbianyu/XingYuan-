@@ -4,13 +4,64 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>博客 - 星缘</title>
+    <meta name="description" content="星缘的开发日志与技术随笔。">
+    <link rel="preconnect" href="https://xingyuan0.m1536-ikxn4ca5wf.workers.dev" crossorigin>
     <link rel="stylesheet" href="css/style.css">
+    <style>
+        .post-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .post-list .post-item {
+            padding: 16px 0;
+            border-bottom: 1px solid #eee;
+            word-break: break-word;
+        }
+        .post-list time {
+            color: #999;
+            font-size: 13px;
+        }
+        .post-list h3 {
+            margin: 6px 0;
+            font-size: 18px;
+            line-height: 1.5;
+        }
+        .post-list h3 a {
+            color: inherit;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .post-list h3 a:hover {
+            text-decoration: underline;
+        }
+        .post-list .summary,
+        .post-list .full-content {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.7;
+            margin: 6px 0 0;
+            white-space: pre-wrap;
+        }
+        .post-list .empty-tip {
+            color: #999;
+            font-size: 14px;
+        }
+        .post-list .toggle-tip {
+            display: inline-block;
+            margin-top: 8px;
+            font-size: 13px;
+            color: #0070f3;
+            cursor: pointer;
+            user-select: none;
+        }
+    </style>
 </head>
 <body>
 
     <header class="nav">
         <div class="container nav-inner">
-            <span class="logo">星缘</span>
+            <a href="index.html" class="logo" style="text-decoration:none;color:inherit;">星缘</a>
             <ul class="nav-menu">
                 <li><a href="index.html">首页</a></li>
                 <li><a href="blog.html" class="active">博客</a></li>
@@ -29,41 +80,99 @@
 
     <footer class="footer">
         <div class="container">
-            <p> 2026 星缘</p>
+            <p>© <span id="year">2026</span> 星缘 · 用代码记录生活</p>
         </div>
     </footer>
 
     <script>
-        // Worker 接口地址，如果换了域名记得同步改这里
+        // 统一使用 Worker 后端地址
         const API = 'https://xingyuan0.m1536-ikxn4ca5wf.workers.dev';
+
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
 
         async function loadPosts() {
             const box = document.getElementById('postList');
-            try {
-                const res = await fetch(API + '/api/posts');
-                if (!res.ok) throw new Error('接口异常');
-                const posts = await res.json();
 
-                if (!posts || posts.length === 0) {
+            try {
+                const res = await fetch(API + '/api/posts', {
+                    method: 'GET',
+                    cache: 'no-store'
+                });
+
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+
+                const data = await res.json();
+
+                // 兼容直接返回数组或 { data: [] } / { posts: [] }
+                const posts = Array.isArray(data)
+                    ? data
+                    : Array.isArray(data?.data)
+                        ? data.data
+                        : Array.isArray(data?.posts)
+                            ? data.posts
+                            : [];
+
+                if (posts.length === 0) {
                     box.innerHTML = '<p class="empty-tip">还没有文章，去 admin.html 写一篇吧</p>';
                     return;
                 }
 
-                box.innerHTML = posts.map(p => {
-                    const summary = p.content.length > 80
-                        ? p.content.slice(0, 80) + '……'
-                        : p.content;
+                box.innerHTML = posts.map((p, index) => {
+                    const title = escapeHTML(p.title || '未命名文章');
+                    const created = escapeHTML(p.created_at || '');
+                    const content = String(p.content || '');
+
+                    const isLong = content.length > 80;
+                    const summary = isLong ? content.slice(0, 80) + '……' : content;
+                    const fullId = `full-${index}`;
+                    const sumId = `sum-${index}`;
+
                     return `
                         <article class="post-item">
-                            <time>${p.created_at}</time>
-                            <h3><a href="#">${p.title}</a></h3>
-                            <p>${summary}</p>
+                            ${created ? `<time>${created}</time>` : ''}
+                            <h3>
+                                <a href="javascript:void(0)" onclick="toggleContent(${index})">
+                                    ${title}
+                                </a>
+                            </h3>
+                            <p class="summary" id="${sumId}">${escapeHTML(summary)}</p>
+                            ${isLong ? `
+                                <p class="full-content" id="${fullId}" style="display:none;">${escapeHTML(content)}</p>
+                                <span class="toggle-tip" id="tip-${index}" onclick="toggleContent(${index})">展开全文</span>
+                            ` : ''}
                         </article>
                     `;
                 }).join('');
+
+                // 存一份完整数据给展开用
+                window.__posts = posts;
             } catch (err) {
+                console.error('加载文章失败:', err);
                 box.innerHTML = '<p class="empty-tip">文章加载失败，请刷新页面或稍后再试</p>';
             }
+        }
+
+        // 展开/收起正文
+        function toggleContent(index) {
+            const sum = document.getElementById(`sum-${index}`);
+            const full = document.getElementById(`full-${index}`);
+            const tip = document.getElementById(`tip-${index}`);
+
+            if (!full) return;
+
+            const isHidden = full.style.display === 'none';
+            full.style.display = isHidden ? 'block' : 'none';
+            if (sum) sum.style.display = isHidden ? 'none' : 'block';
+            if (tip) tip.textContent = isHidden ? '收起全文' : '展开全文';
         }
 
         loadPosts();

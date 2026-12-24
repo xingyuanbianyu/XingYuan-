@@ -36,7 +36,9 @@ a:hover { text-decoration: underline; }
     font-size: 20px;
     font-weight: bold;
     color: #24292f;
+    text-decoration: none;
 }
+.logo:hover { text-decoration: none; }
 
 .nav-menu {
     display: flex;
@@ -164,12 +166,11 @@ a:hover { text-decoration: underline; }
     padding: 24px;
 }
 
-.contact-box p {
-    margin-bottom: 10px;
-}
+.contact-box p { margin-bottom: 10px; }
 
-/* 博客列表 */
-.post-list {
+/* 文章列表（首页 + 博客页共用） */
+.post-list,
+.latest-list {
     display: flex;
     flex-direction: column;
     gap: 20px;
@@ -181,6 +182,7 @@ a:hover { text-decoration: underline; }
     border-radius: 8px;
     padding: 20px;
     transition: box-shadow 0.2s;
+    word-break: break-word;
 }
 
 .post-item:hover {
@@ -195,10 +197,12 @@ a:hover { text-decoration: underline; }
 .post-item h3 {
     margin: 6px 0;
     font-size: 18px;
+    line-height: 1.5;
 }
 
 .post-item h3 a {
     color: #24292f;
+    cursor: pointer;
 }
 
 .post-item h3 a:hover {
@@ -206,15 +210,92 @@ a:hover { text-decoration: underline; }
     text-decoration: none;
 }
 
-.post-item p {
+.post-item p,
+.post-item .summary,
+.post-item .full-content {
     color: #57606a;
     font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-wrap;
 }
+
+.post-item .toggle-tip {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 13px;
+    color: #0969da;
+    cursor: pointer;
+    user-select: none;
+}
+.post-item .toggle-tip:hover { text-decoration: underline; }
 
 .empty-tip {
     text-align: center;
     color: #8b949e;
     margin-top: 30px;
+}
+
+/* 文章表单 */
+.post-form {
+    max-width: 760px;
+}
+
+.post-form input,
+.post-form textarea {
+    width: 100%;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    border: 1px solid #d0d7de;
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: inherit;
+    background: #fafafa;
+}
+
+.post-form input:focus,
+.post-form textarea:focus {
+    outline: none;
+    border-color: #4a90d9;
+    background: #fff;
+}
+
+.post-form textarea {
+    resize: vertical;
+    min-height: 220px;
+    line-height: 1.6;
+}
+
+.post-form button {
+    padding: 10px 28px;
+    background: #4a90d9;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.post-form button:hover { background: #3a7bc0; }
+
+.post-form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#msg {
+    margin-top: 12px;
+    color: #666;
+    font-size: 14px;
+    min-height: 22px;
+}
+#msg.success { color: #15803d; }
+#msg.error { color: #dc2626; }
+#msg.loading { color: #666; }
+
+.form-tip {
+    color: #8b949e;
+    font-size: 13px;
+    margin-top: 6px;
 }
 
 /* 页脚 */
@@ -236,59 +317,7 @@ a:hover { text-decoration: underline; }
     .tags { justify-content: center; }
     .nav-menu { gap: 12px; }
     .nav-menu a { font-size: 14px; }
-}
-/* 文章表单 */
-.post-form input,
-.post-form textarea {
-  width: 100%;
-  padding: 12px 14px;
-  margin-bottom: 14px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  font-size: 15px;
-  font-family: inherit;
-  background: #fafafa;
-}
-
-.post-form input:focus,
-.post-form textarea:focus {
-  outline: none;
-  border-color: #4a90d9;
-  background: #fff;
-}
-
-.post-form button {
-  padding: 10px 28px;
-  background: #4a90d9;
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-.post-form button:hover {
-  background: #3a7bc0;
-}
-
-#msg {
-  margin-top: 12px;
-  color: #666;
-  font-size: 14px;
-}
-
-/* 文章列表 */
-.post-item time {
-  color: #999;
-  font-size: 13px;
-}
-
-.post-item h3 {
-  margin: 6px 0;
-}
-
-.post-item p {
-  color: #666;
-  font-size: 14px;
-  line-height: 1.7;
+    .profile { padding: 40px 0; }
+    .avatar { width: 100px; height: 100px; }
+    .profile-info h1 { font-size: 28px; }
 }
